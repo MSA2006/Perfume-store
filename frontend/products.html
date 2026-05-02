@@ -103,9 +103,9 @@
       grid.innerHTML = filtered.map(p => `
         <div class="product-card">
           <div class="product-img">
-  <img src="https://placehold.co/260x200/1a1a1a/c9a96e?text=${encodeURIComponent(p.NAME)}" 
-       alt="${p.NAME}" 
-       style="width:100%;height:100%;object-fit:cover;opacity:0.8;" />
+  <img src="${p.IMAGE_URL || 'images/placeholder.jpg'}" 
+       alt="${p.NAME}"
+       style="width:100%;height:100%;object-fit:contain;padding:10px;" />
 </div>
           <div class="product-info">
             <div class="product-category">${p.BRAND_NAME} · ${p.CATEGORY}</div>
