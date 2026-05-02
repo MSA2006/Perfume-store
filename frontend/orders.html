@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Orders — Elysian Scents</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+
+  <nav>
+    <div class="nav-logo">Elysian <span>Scents</span></div>
+    <ul class="nav-links">
+      <li><a href="index.html">Brands</a></li>
+      <li><a href="products.html">All Perfumes</a></li>
+      <li><a href="cart.html">Cart <span class="nav-cart-count" id="cartCount">0</span></a></li>
+      <li id="navAuthLink"><a href="login.html">Login</a></li>
+      <li id="navOrdersLink" class="hidden"><a href="orders.html" class="active">Orders</a></li>
+      <li id="navAdminLink" class="hidden"><a href="admin.html">Admin</a></li>
+      <li id="navLogoutLink" class="hidden"><a href="#" onclick="logout()">Logout</a></li>
+    </ul>
+  </nav>
+
+  <section class="section">
+    <div class="section-header" style="text-align:left; margin-bottom:2rem;">
+      <h2>My Orders</h2>
+    </div>
+
+    <!-- Not logged in -->
+    <div id="notLoggedIn" class="hidden">
+      <div class="empty-state">
+        <div class="icon">📦</div>
+        <h3>Please Login</h3>
+        <p style="margin-bottom:1.5rem">Login to view your order history</p>
+        <a href="login.html" class="btn btn-solid">Login</a>
+      </div>
+    </div>
+
+    <div id="ordersContainer"></div>
+  </section>
+
+  <script src="/script.js"></script>
+  <script>
+    initNav();
+    updateCartCount();
+
+    const user = getUser();
+    if (!user) {
+      document.getElementById('notLoggedIn').classList.remove('hidden');
+    } else {
+      loadOrders();
+    }
+
+    async function loadOrders() {
+      const container = document.getElementById('ordersContainer');
+      try {
+        const orders = await apiFetch('/api/orders');
+        if (!orders.length) {
+          container.innerHTML = `
+            <div class="empty-state">
+              <div class="icon">📦</div>
+              <h3>No orders yet</h3>
+              <p style="margin-bottom:1.5rem">Start shopping to place your first order</p>
+              <a href="products.html" class="btn btn-solid">Shop Now</a>
+            </div>`;
+          return;
+        }
+
+        container.innerHTML = orders.map(o => `
+          <div class="order-card">
+            <div class="order-header">
+              <div>
+                <div class="order-id">Order #${o.ORDER_ID}</div>
+                <div style="font-size:0.8rem;color:var(--grey);margin-top:0.25rem;">
+                  ${new Date(o.CREATED_AT).toLocaleDateString('en-PK', { year:'numeric', month:'long', day:'numeric' })}
+                </div>
+              </div>
+              <div style="text-align:right;">
+                <span class="status-badge status-${o.STATUS}">${o.STATUS}</span>
+                <div style="font-family:'Cormorant Garamond',serif;font-size:1.3rem;color:var(--gold);margin-top:0.5rem;">
+                  Rs. ${Number(o.TOTAL_AMOUNT).toLocaleString()}
+                </div>
+              </div>
+            </div>
+
+            <div style="margin-bottom:0.75rem;">
+              <div style="font-size:0.7rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--gold);margin-bottom:0.5rem;">Items</div>
+              ${(o.items || []).map(item => `
+                <div style="display:flex;justify-content:space-between;font-size:0.85rem;padding:0.4rem 0;border-bottom:1px solid var(--border);">
+                  <span>${item.BRAND_NAME} — ${item.NAME} × ${item.QUANTITY}</span>
+                  <span style="color:var(--grey);">Rs. ${(Number(item.UNIT_PRICE) * item.QUANTITY).toLocaleString()}</span>
+                </div>
+              `).join('')}
+            </div>
+
+            <div style="font-size:0.8rem;color:var(--grey);margin-top:0.75rem;">
+              <span style="color:var(--gold);margin-right:0.5rem;">📍</span>${o.SHIPPING_ADDR}
+            </div>
+          </div>
+        `).join('');
+      } catch(e) {
+        container.innerHTML = '<div class="alert alert-error">Failed to load orders.</div>';
+      }
+    }
+  </script>
+</body>
+</html>

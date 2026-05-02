@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel — Elysian Scents</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+
+  <nav>
+    <div class="nav-logo">Elysian <span>Scents</span></div>
+    <ul class="nav-links">
+      <li><a href="index.html">← Store</a></li>
+      <li id="navAuthLink"><a href="login.html">Login</a></li>
+      <li id="navOrdersLink" class="hidden"><a href="orders.html">Orders</a></li>
+      <li id="navAdminLink" class="hidden"><a href="admin.html" class="active">Admin</a></li>
+      <li id="navLogoutLink" class="hidden"><a href="#" onclick="logout()">Logout</a></li>
+      <li id="cartCount"></li>
+    </ul>
+  </nav>
+
+  <!-- Not admin -->
+  <div id="notAdmin" class="hidden">
+    <div class="empty-state" style="padding:6rem;">
+      <div class="icon">🔒</div>
+      <h3>Admin Access Only</h3>
+      <p style="margin-bottom:1.5rem">You don't have permission to view this page</p>
+      <a href="index.html" class="btn btn-solid">Go Home</a>
+    </div>
+  </div>
+
+  <!-- Admin layout -->
+  <div id="adminLayout" class="admin-layout hidden">
+    <nav class="admin-sidebar">
+      <a href="#" class="active" onclick="showTab('dashboard', this)">Dashboard</a>
+      <a href="#" onclick="showTab('orders', this)">Orders</a>
+      <a href="#" onclick="showTab('products', this)">Products</a>
+      <a href="#" onclick="showTab('users', this)">Users</a>
+    </nav>
+
+    <div class="admin-content">
+
+      <!-- DASHBOARD TAB -->
+      <div id="tab-dashboard">
+        <h2 style="margin-bottom:2rem;">Dashboard</h2>
+        <div class="stats-grid" id="statsGrid">
+          <div class="stat-card"><div class="stat-label">Loading...</div></div>
+        </div>
+        <div style="color:var(--grey);font-size:0.85rem;">Welcome back, Admin. Use the sidebar to manage your store.</div>
+      </div>
+
+      <!-- ORDERS TAB -->
+      <div id="tab-orders" class="hidden">
+        <h2 style="margin-bottom:2rem;">All Orders</h2>
+        <div id="alertOrders"></div>
+        <div style="overflow-x:auto;">
+          <table class="data-table" id="ordersTable">
+            <thead>
+              <tr>
+                <th>Order ID</th><th>Customer</th><th>Email</th>
+                <th>Amount</th><th>Status</th><th>Date</th><th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="ordersBody"><tr><td colspan="7" style="color:var(--grey)">Loading...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- PRODUCTS TAB -->
+      <div id="tab-products" class="hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2rem;">
+          <h2>Products</h2>
+          <button class="btn btn-solid btn-sm" onclick="openAddProduct()">+ Add Product</button>
+        </div>
+        <div id="alertProducts"></div>
+        <div style="overflow-x:auto;">
+          <table class="data-table" id="productsTable">
+            <thead>
+              <tr>
+                <th>ID</th><th>Brand</th><th>Name</th><th>Category</th>
+                <th>Price</th><th>Stock</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="productsBody"><tr><td colspan="7" style="color:var(--grey)">Loading...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- USERS TAB -->
+      <div id="tab-users" class="hidden">
+        <h2 style="margin-bottom:2rem;">Registered Users</h2>
+        <div style="overflow-x:auto;">
+          <table class="data-table">
+            <thead>
+              <tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Role</th><th>Joined</th></tr>
+            </thead>
+            <tbody id="usersBody"><tr><td colspan="6" style="color:var(--grey)">Loading...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ADD PRODUCT MODAL -->
+  <div class="modal-overlay hidden" id="addProductModal">
+    <div class="modal">
+      <h3 class="modal-title">Add New Product</h3>
+      <div id="alertModal"></div>
+      <div class="form-group">
+        <label>Brand</label>
+        <select id="mp_brand"></select>
+      </div>
+      <div class="form-group">
+        <label>Product Name</label>
+        <input type="text" id="mp_name" placeholder="e.g. Eros" />
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <textarea id="mp_desc" rows="2" placeholder="Fragrance notes..."></textarea>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+        <div class="form-group">
+          <label>Price (Rs.)</label>
+          <input type="number" id="mp_price" placeholder="8500" />
+        </div>
+        <div class="form-group">
+          <label>Stock</label>
+          <input type="number" id="mp_stock" placeholder="50" />
+        </div>
+        <div class="form-group">
+          <label>Size (ml)</label>
+          <input type="number" id="mp_size" placeholder="100" />
+        </div>
+        <div class="form-group">
+          <label>Category</label>
+          <select id="mp_category">
+            <option value="Men">Men</option>
+            <option value="Women">Women</option>
+            <option value="Unisex">Unisex</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-solid" onclick="submitAddProduct()">Add Product</button>
+        <button class="btn" onclick="closeModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- UPDATE STOCK MODAL -->
+  <div class="modal-overlay hidden" id="stockModal">
+    <div class="modal">
+      <h3 class="modal-title">Update Stock</h3>
+      <p style="color:var(--grey);font-size:0.85rem;margin-bottom:1.5rem;" id="stockModalName"></p>
+      <div class="form-group">
+        <label>New Stock Level</label>
+        <input type="number" id="newStockVal" placeholder="0" min="0" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-solid" onclick="submitStock()">Update</button>
+        <button class="btn" onclick="document.getElementById('stockModal').classList.add('hidden')">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/script.js"></script>
+  <script>
+    initNav();
+
+    const user = getUser();
+    if (!user || user.role !== 'admin') {
+      document.getElementById('notAdmin').classList.remove('hidden');
+    } else {
+      document.getElementById('adminLayout').classList.remove('hidden');
+      loadDashboard();
+    }
+
+    function showTab(name, el) {
+      document.querySelectorAll('[id^="tab-"]').forEach(t => t.classList.add('hidden'));
+      document.getElementById('tab-' + name).classList.remove('hidden');
+      document.querySelectorAll('.admin-sidebar a').forEach(a => a.classList.remove('active'));
+      el.classList.add('active');
+
+      if (name === 'orders')   loadOrders();
+      if (name === 'products') loadProducts();
+      if (name === 'users')    loadUsers();
+    }
+
+    async function loadDashboard() {
+      try {
+        const stats = await apiFetch('/api/admin/stats');
+        document.getElementById('statsGrid').innerHTML = `
+          <div class="stat-card"><div class="stat-label">Total Customers</div><div class="stat-value">${stats.TOTAL_USERS}</div></div>
+          <div class="stat-card"><div class="stat-label">Total Products</div><div class="stat-value">${stats.TOTAL_PRODUCTS}</div></div>
+          <div class="stat-card"><div class="stat-label">Total Orders</div><div class="stat-value">${stats.TOTAL_ORDERS}</div></div>
+          <div class="stat-card"><div class="stat-label">Revenue (Rs.)</div><div class="stat-value">${Number(stats.TOTAL_REVENUE).toLocaleString()}</div></div>
+        `;
+      } catch(e) {
+        document.getElementById('statsGrid').innerHTML = '<div class="alert alert-error">Failed to load stats</div>';
+      }
+    }
+
+    async function loadOrders() {
+      const tbody = document.getElementById('ordersBody');
+      try {
+        const orders = await apiFetch('/api/admin/orders');
+        if (!orders.length) { tbody.innerHTML = '<tr><td colspan="7" style="color:var(--grey)">No orders yet</td></tr>'; return; }
+        tbody.innerHTML = orders.map(o => `
+          <tr>
+            <td>#${o.ORDER_ID}</td>
+            <td>${o.FULL_NAME}</td>
+            <td>${o.EMAIL}</td>
+            <td>Rs. ${Number(o.TOTAL_AMOUNT).toLocaleString()}</td>
+            <td><span class="status-badge status-${o.STATUS}">${o.STATUS}</span></td>
+            <td>${new Date(o.CREATED_AT).toLocaleDateString()}</td>
+            <td>
+              <select onchange="updateOrderStatus(${o.ORDER_ID}, this.value)" style="background:var(--bg3);border:1px solid var(--border);color:var(--text);padding:0.3rem;font-size:0.8rem;">
+                ${['Pending','Processing','Shipped','Delivered','Cancelled'].map(s =>
+                  `<option value="${s}" ${s === o.STATUS ? 'selected' : ''}>${s}</option>`
+                ).join('')}
+              </select>
+            </td>
+          </tr>
+        `).join('');
+      } catch(e) {
+        tbody.innerHTML = '<tr><td colspan="7" class="alert alert-error">Failed to load orders</td></tr>';
+      }
+    }
+
+    async function updateOrderStatus(orderId, status) {
+      try {
+        await apiFetch(`/api/admin/orders/${orderId}/status`, 'PUT', { status });
+        document.getElementById('alertOrders').innerHTML = '<div class="alert alert-success">Status updated</div>';
+        setTimeout(() => document.getElementById('alertOrders').innerHTML = '', 2000);
+      } catch(e) {
+        document.getElementById('alertOrders').innerHTML = '<div class="alert alert-error">Failed to update</div>';
+      }
+    }
+
+    let allBrands = [];
+    let stockTargetId = null;
+
+    async function loadProducts() {
+      const tbody = document.getElementById('productsBody');
+      try {
+        const [products, brands] = await Promise.all([
+          apiFetch('/api/admin/products'),
+          apiFetch('/api/products/brands')
+        ]);
+        allBrands = brands;
+
+        // Populate brand dropdown in modal
+        const sel = document.getElementById('mp_brand');
+        sel.innerHTML = brands.map(b => `<option value="${b.BRAND_ID}">${b.NAME}</option>`).join('');
+
+        tbody.innerHTML = products.map(p => `
+          <tr>
+            <td>${p.PRODUCT_ID}</td>
+            <td>${p.BRAND_NAME}</td>
+            <td>${p.NAME}</td>
+            <td>${p.CATEGORY}</td>
+            <td>Rs. ${Number(p.PRICE).toLocaleString()}</td>
+            <td>${p.STOCK}</td>
+            <td style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+              <button class="btn btn-sm" onclick="openStockModal(${p.PRODUCT_ID}, '${p.NAME}', ${p.STOCK})">Stock</button>
+              <button class="btn btn-sm btn-danger" onclick="deleteProduct(${p.PRODUCT_ID})">Delete</button>
+            </td>
+          </tr>
+        `).join('');
+      } catch(e) {
+        tbody.innerHTML = '<tr><td colspan="7" class="alert alert-error">Failed to load products</td></tr>';
+      }
+    }
+
+    async function loadUsers() {
+      const tbody = document.getElementById('usersBody');
+      try {
+        const users = await apiFetch('/api/admin/users');
+        tbody.innerHTML = users.map(u => `
+          <tr>
+            <td>${u.USER_ID}</td>
+            <td>${u.FULL_NAME}</td>
+            <td>${u.EMAIL}</td>
+            <td>${u.PHONE || '—'}</td>
+            <td><span class="status-badge" style="border-color:var(--gold);color:var(--gold);">${u.ROLE}</span></td>
+            <td>${new Date(u.CREATED_AT).toLocaleDateString()}</td>
+          </tr>
+        `).join('');
+      } catch(e) {
+        tbody.innerHTML = '<tr><td colspan="6" class="alert alert-error">Failed to load users</td></tr>';
+      }
+    }
+
+    function openAddProduct() {
+      document.getElementById('addProductModal').classList.remove('hidden');
+      document.getElementById('alertModal').innerHTML = '';
+    }
+
+    function closeModal() {
+      document.getElementById('addProductModal').classList.add('hidden');
+    }
+
+    async function submitAddProduct() {
+      const brand_id    = document.getElementById('mp_brand').value;
+      const name        = document.getElementById('mp_name').value.trim();
+      const description = document.getElementById('mp_desc').value.trim();
+      const price       = document.getElementById('mp_price').value;
+      const stock       = document.getElementById('mp_stock').value;
+      const size_ml     = document.getElementById('mp_size').value;
+      const category    = document.getElementById('mp_category').value;
+
+      if (!name || !price) {
+        document.getElementById('alertModal').innerHTML = '<div class="alert alert-error">Name and price are required</div>';
+        return;
+      }
+      try {
+        await apiFetch('/api/admin/products', 'POST', { brand_id, name, description, price, stock, size_ml, category });
+        closeModal();
+        loadProducts();
+        document.getElementById('alertProducts').innerHTML = '<div class="alert alert-success">Product added!</div>';
+        setTimeout(() => document.getElementById('alertProducts').innerHTML = '', 2000);
+      } catch(e) {
+        document.getElementById('alertModal').innerHTML = `<div class="alert alert-error">${e.message}</div>`;
+      }
+    }
+
+    function openStockModal(id, name, current) {
+      stockTargetId = id;
+      document.getElementById('stockModalName').textContent = name + ' — current stock: ' + current;
+      document.getElementById('newStockVal').value = current;
+      document.getElementById('stockModal').classList.remove('hidden');
+    }
+
+    async function submitStock() {
+      const stock = parseInt(document.getElementById('newStockVal').value);
+      try {
+        await apiFetch(`/api/admin/products/${stockTargetId}/stock`, 'PUT', { stock });
+        document.getElementById('stockModal').classList.add('hidden');
+        loadProducts();
+      } catch(e) {
+        alert('Failed to update stock');
+      }
+    }
+
+    async function deleteProduct(id) {
+      if (!confirm('Delete this product? This cannot be undone.')) return;
+      try {
+        await apiFetch(`/api/admin/products/${id}`, 'DELETE');
+        loadProducts();
+      } catch(e) {
+        document.getElementById('alertProducts').innerHTML = '<div class="alert alert-error">Cannot delete — product may be in existing orders</div>';
+      }
+    }
+  </script>
+</body>
+</html>

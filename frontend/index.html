@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Elysian Scents — Luxury Perfume Store</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav>
+    <div class="nav-logo">Elysian <span>Scents</span></div>
+    <ul class="nav-links">
+      <li><a href="index.html" class="active">Brands</a></li>
+      <li><a href="products.html">All Perfumes</a></li>
+      <li><a href="cart.html">Cart <span class="nav-cart-count" id="cartCount">0</span></a></li>
+      <li id="navAuthLink"><a href="login.html">Login</a></li>
+      <li id="navOrdersLink" class="hidden"><a href="orders.html">Orders</a></li>
+      <li id="navAdminLink" class="hidden"><a href="admin.html">Admin</a></li>
+      <li id="navLogoutLink" class="hidden"><a href="#" onclick="logout()">Logout</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <p class="hero-tag">The World's Finest Fragrances</p>
+    <h1>Wear Your<br/>Story</h1>
+    <p>Curated luxury perfumes from the most iconic houses in the world. Discover your signature scent.</p>
+    <a href="products.html" class="btn btn-solid">Explore All Perfumes</a>
+  </section>
+
+  <!-- BRANDS -->
+  <section class="section">
+    <div class="section-header">
+      <h2>Our Brands</h2>
+      <div class="divider"></div>
+      <p>Click a brand to explore its exclusive collection</p>
+    </div>
+    <div class="brands-grid" id="brandsGrid">
+      <div class="empty-state"><p>Loading brands...</p></div>
+    </div>
+  </section>
+
+  <script src="/script.js"></script>
+  <script>
+    initNav();
+    updateCartCount();
+    loadBrands();
+
+    async function loadBrands() {
+      const grid = document.getElementById('brandsGrid');
+      try {
+        const brands = await apiFetch('/api/products/brands');
+        if (!brands.length) {
+          grid.innerHTML = '<p style="color:var(--grey)">No brands found.</p>';
+          return;
+        }
+        grid.innerHTML = brands.map(b => `
+          <div class="brand-card" onclick="window.location.href='products.html?brand_id=${b.BRAND_ID}'">
+            <div class="brand-origin">✦ ${b.ORIGIN}</div>
+            <div class="brand-name">${b.NAME}</div>
+            <div class="brand-desc">${b.DESCRIPTION}</div>
+            <div class="brand-count">${b.PRODUCT_COUNT} Fragrances →</div>
+          </div>
+        `).join('');
+      } catch (e) {
+        grid.innerHTML = '<div class="alert alert-error">Failed to load brands. Is the server running?</div>';
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login — Elysian Scents</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+
+  <nav>
+    <div class="nav-logo">Elysian <span>Scents</span></div>
+    <ul class="nav-links">
+      <li><a href="index.html">Brands</a></li>
+      <li><a href="products.html">All Perfumes</a></li>
+      <li><a href="cart.html">Cart <span class="nav-cart-count" id="cartCount">0</span></a></li>
+      <li id="navAuthLink"><a href="login.html" class="active">Login</a></li>
+      <li id="navOrdersLink" class="hidden"><a href="orders.html">Orders</a></li>
+      <li id="navAdminLink" class="hidden"><a href="admin.html">Admin</a></li>
+      <li id="navLogoutLink" class="hidden"><a href="#" onclick="logout()">Logout</a></li>
+    </ul>
+  </nav>
+
+  <div class="form-container">
+    <div class="form-card">
+      <h2 class="form-title">Welcome Back</h2>
+      <p class="form-subtitle">Sign in to your account</p>
+
+      <div id="alertBox"></div>
+
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="email" placeholder="you@example.com" />
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="password" placeholder="••••••••" />
+      </div>
+
+      <button class="btn btn-solid" style="width:100%;" onclick="doLogin()">Sign In</button>
+
+      <div class="form-link">
+        Don't have an account? <a href="register.html">Register</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="/script.js"></script>
+  <script>
+    initNav();
+    updateCartCount();
+
+    // If already logged in redirect
+    if (getUser()) window.location.href = 'index.html';
+
+    document.addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+
+    async function doLogin() {
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const alertBox = document.getElementById('alertBox');
+      alertBox.innerHTML = '';
+
+      if (!email || !password) {
+        alertBox.innerHTML = '<div class="alert alert-error">Please fill in all fields</div>';
+        return;
+      }
+
+      try {
+        const res = await apiFetch('/api/auth/login', 'POST', { email, password });
+        // Save token and user
+        localStorage.setItem('token', res.token);
+        localStorage.setItem('user', JSON.stringify(res.user));
+        // Redirect
+        if (res.user.role === 'admin') {
+          window.location.href = 'admin.html';
+        } else {
+          window.location.href = 'index.html';
+        }
+      } catch(e) {
+        alertBox.innerHTML = `<div class="alert alert-error">${e.message || 'Login failed'}</div>`;
+      }
+    }
+  </script>
+</body>
+</html>
